@@ -79,7 +79,9 @@ export default function Dashboard() {
     loadCloud()
       .then(({ files: fs, overrides: ov }) => {
         setOverrides(ov);
-        setFiles(fs.map((f) => ({ ...f, ...statusFor(f.parsed!), saved: true })));
+        const cloud: FileState[] = fs.map((f) => ({ ...f, ...statusFor(f.parsed!), saved: true }));
+        // Keep anything added while the account was loading.
+        setFiles((cur) => [...cloud, ...cur.filter((c) => !cloud.some((x) => x.name === c.name))]);
       })
       .catch(() => showToast("Could not load your saved statements. Please refresh."))
       .finally(() => { loaded.current = true; });

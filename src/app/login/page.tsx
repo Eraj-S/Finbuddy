@@ -41,7 +41,7 @@ export default function Login() {
           {!accountsEnabled ? <p className="err">Accounts are not set up on this server yet.</p> : (
             <form onSubmit={submit}>
               <label>Email<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-              <label>Password<input type="password" autoComplete={mode === "up" ? "new-password" : "current-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+              <label>Password<input type="password" autoComplete={mode === "up" ? "new-password" : "current-password"} required minLength={mode === "up" ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
               {err && <p className="err" role="alert">{err}</p>}
               {ok && <p className="ok" role="status">{ok}</p>}
               <button className="btn primary" type="submit" disabled={busy}>{busy ? "One moment…" : mode === "up" ? "Create account" : "Sign in"}</button>

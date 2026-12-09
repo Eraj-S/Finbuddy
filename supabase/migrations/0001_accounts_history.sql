@@ -34,3 +34,8 @@ create policy "own statements" on public.statements for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "own data" on public.user_data for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- Newer Supabase projects grant nothing on new tables by default. Signed-in users get access
+-- (still limited to their own rows by the policies above); signed-out visitors get none.
+grant select, insert, update, delete on public.statements, public.user_data to authenticated;
+revoke all on public.statements, public.user_data from anon;

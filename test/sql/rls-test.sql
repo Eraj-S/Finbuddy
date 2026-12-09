@@ -1,5 +1,4 @@
 \set ON_ERROR_STOP on
-grant select, insert, update, delete on all tables in schema public to authenticated;
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
