@@ -19,12 +19,12 @@ export default function Login() {
       if (mode === "up") {
         const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/auth/callback` } });
         if (error) return setErr(error.message);
-        if (data.session) location.assign("/");
+        if (data.session) location.assign("/app");
         else setOk("Check your email for a link to confirm your account.");
       } else {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) return setErr(error.message === "Invalid login credentials" ? "That email and password don't match." : error.message);
-        location.assign("/");
+        location.assign("/app");
       }
     } finally {
       setBusy(false);

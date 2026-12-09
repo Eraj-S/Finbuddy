@@ -38,6 +38,14 @@ npm test                     # parser, categories, dashboard numbers and encrypt
 test/sql/run.sh              # database privacy rules, against a throwaway local Postgres
 ```
 
+## Deploy (Vercel, free)
+
+1. Import this repository at vercel.com (Add New → Project). Framework: Next.js, no other settings.
+2. Add environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `FINBUDDY_DATA_KEY` (and optionally `ANTHROPIC_API_KEY`).
+3. In Supabase → Authentication → URL configuration, set the site URL to the live address and add `https://<your-domain>/auth/callback` to the redirect URLs.
+
+The front page is the marketing page in `public/landing.html` (served at `/` by a rewrite in `next.config.mjs`); the app is at `/app`.
+
 ## Layout
 
 | Path | What it is |

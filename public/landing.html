@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>finbuddy: all your expenses, one calm picture</title>
+<meta name="claude:search" content="Marketing landing page for finbuddy, a Canadian app that merges debit and credit card statements into one calm spending picture. Visitors tap sample statements in a live hero demo to see a category donut update, then read about subscription alerts, overspending heads-ups, card-mix rewards tips and privacy. Teal and peach, rounded friendly type, like a fintech product homepage.">
+<meta name="description" content="finbuddy brings all your Canadian debit and credit card statements together in one calm, categorised spending picture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE friendly money coach: calm, plain words, the story first and the numbers second.
+   IDEA a pile of mismatched paper statements becoming one tidy monthly letter about your money.
+   PICTURE live hero: three statement slips you can tap in or out, flowing into one big category donut with plain-word insights.
+   COLOUR deep teal to sky band (brand), white and pale mint ground, warm peach accent, coral only for alerts.
+   TYPE Nunito 800/900 display + Nunito Sans text (brand).
+   LAYOUT laptop: title across the top of the teal band, the demo panel wide beneath it overlapping the band edge; phone: title, demo, then sections stacked. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f7f6,#0b1719);--card:light-dark(#fff,#12252a);--ink:light-dark(#163239,#e4efed);--mute:light-dark(#566e73,#98afac);
+--line:light-dark(#dce9e6,#22393d);--teal:light-dark(#1d7a70,#52c3b4);--teal-soft:light-dark(#e2f3f0,#16332f);--sky-soft:light-dark(#e6f0fa,#142838);
+--peach:light-dark(#e8894a,#f0a072);--peach-soft:light-dark(#fdf0e6,#33261d);--alert:light-dark(#bf4a3c,#ff9a8c);--good:light-dark(#2c7a4c,#72d49d);
+--paper:light-dark(#fffdf8,#18302f);--shadow:0 1px 2px rgba(22,50,57,.06),0 18px 40px -22px rgba(22,50,57,.35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,"Nunito Sans",sans-serif;font-weight:800;margin:0;line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,68px);font-weight:900}
+h2{font-size:clamp(28px,3.6vw,42px)}
+h3{font-size:20px}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;font:800 16px Nunito,sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn:focus-visible,.slip:focus-visible,summary:focus-visible,nav a:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.solid{background:#fff;color:#16675e}.solid:hover{background:#fdf0e6}
+.ghost{border-color:rgba(255,255,255,.55);color:#fff}.ghost:hover{background:rgba(255,255,255,.12)}
+.teal{background:var(--teal);color:light-dark(#fff,#0b1719)}
+/* top band */
+.top{background:linear-gradient(118deg,#165f58 0%,#1d7a70 35%,#2f8fa6 70%,#4a86c9 100%);color:#fff;padding-bottom:150px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;border-radius:50%;border:70px solid rgba(255,255,255,.06)}
+nav{display:flex;align-items:center;gap:12px 28px;padding:20px 0;flex-wrap:wrap;position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:10px;font:900 26px Nunito,sans-serif;text-decoration:none;margin-right:auto}
+.logo svg{width:34px;height:34px}
+nav .links{display:flex;gap:4px 22px;flex-wrap:wrap}
+nav .links a{text-decoration:none;font-weight:700;opacity:.9}nav .links a:hover{opacity:1;text-decoration:underline}
+.lede{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 56px;align-items:end;padding:40px 0 0;position:relative;z-index:1}
+.lede p{font-size:19px;opacity:.95;max-width:34em}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.note{font-size:14px;opacity:.85;margin-top:14px}
+/* demo */
+.demo{margin-top:-110px;position:relative;z-index:2}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:minmax(0,.9fr) 56px minmax(0,1.25fr);gap:20px;align-items:center}
+.panel h3{font-size:16px;color:var(--mute);font-family:"Nunito Sans",sans-serif;font-weight:700;letter-spacing:0;margin-bottom:12px}
+.slips{display:grid;gap:12px}
+.slip{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;position:relative;box-shadow:0 1px 0 var(--line),0 10px 20px -16px rgba(22,50,57,.5);transition:transform .25s,opacity .25s;animation:in .7s both}
+.slip:nth-child(2){animation-delay:.15s;transform:rotate(.6deg)}.slip:nth-child(3){animation-delay:.3s;transform:rotate(-.5deg)}
+.slip:hover{transform:translateY(-2px)}
+.slip[aria-pressed=false]{opacity:.45}.slip[aria-pressed=false] .tick{background:transparent;color:var(--mute)}
+.slip .chip{width:42px;height:30px;border-radius:7px}
+.slip b{font:800 16px Nunito,sans-serif;display:block}
+.slip small{color:var(--mute);font-size:13px;display:block}
+.slip .amt{font:800 17px Nunito,sans-serif;white-space:nowrap;text-align:right}
+.slip .rows{grid-column:1/-1;display:grid;gap:5px;margin-top:6px}
+.slip .rows i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.tick{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;border:2px solid var(--card);font-size:13px;font-weight:900}
+.hint{font-size:14px;color:var(--mute);margin-top:10px}
+.flow{height:100%;min-height:200px;position:relative}.flow svg{position:absolute;inset:0;width:100%;height:100%}
+.flow path{fill:none;stroke:var(--teal);stroke-width:2.5;stroke-dasharray:6 8;opacity:.55;animation:dash 1.6s linear infinite}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.fig{position:relative;aspect-ratio:1;width:100%;max-width:330px;margin:0 auto}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:15px}
+.legend li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center}
+.legend .sw{width:12px;height:12px;border-radius:4px}
+.legend em{font-style:normal;color:var(--mute);font-size:13px;display:block;line-height:1.3}
+.legend span:last-child{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.insights{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.ins{border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
+.ins svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.i1{background:var(--teal-soft)}.i1 svg{color:var(--teal)}
+.i2{background:var(--peach-soft)}.i2 svg{color:var(--alert)}
+.i3{background:var(--sky-soft)}.i3 svg{color:light-dark(#3a6fb8,#8fb8ef)}
+.sample{font-size:13px;color:var(--mute);text-align:center;margin-top:12px}
+@keyframes in{from{opacity:0;translate:-24px 0}}
+@keyframes dash{to{stroke-dashoffset:-28}}
+/* sections */
+.band{padding:clamp(56px,8vw,104px) 0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 56px;align-items:end;margin-bottom:40px}
+.head p{color:var(--mute);font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
+.step .art{height:120px;border-radius:16px;background:var(--teal-soft);margin-bottom:20px;display:grid;place-items:center;overflow:hidden}
+.step .art svg{width:100%;height:100%}
+.step p{color:var(--mute);margin-top:8px}
+.cats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px 64px;align-items:center}
+.cats .copy p{color:var(--mute);font-size:18px;margin-top:16px}
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) 70px;gap:14px;align-items:center;font-size:15px}
+.bar .nm b{display:block;font-weight:700}.bar .nm small{color:var(--mute);font-size:13px}
+.bar .tr{height:26px;border-radius:8px;background:var(--line);overflow:hidden;display:flex}
+.bar .tr i{display:block;height:100%}
+.bar .v{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.feat{background:var(--card);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.f{border:1px solid var(--line);border-radius:22px;padding:24px;background:var(--bg);display:flex;flex-direction:column;gap:12px;grid-column:span 2}
+.f.wide{grid-column:span 3}
+.f p{color:var(--mute)}
+.mock{margin-top:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;display:grid;gap:8px}
+.mock .r{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.mock .r span:last-child{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.t-alert{background:var(--peach-soft);color:var(--alert)}.t-good{background:var(--teal-soft);color:var(--good)}.t-sky{background:var(--sky-soft);color:light-dark(#2f5f9e,#9cc2f2)}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--peach))}
+.priv{background:linear-gradient(118deg,#165f58,#1d7a70 55%,#2f8fa6);color:#fff}
+.priv .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 64px;align-items:center}
+.priv ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.priv li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start}
+.priv li svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.priv li p{opacity:.88;font-size:15px}
+.priv h2+p{margin-top:16px;font-size:18px;opacity:.92}
+.soon{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.soon span{border:1px dashed var(--teal);color:var(--teal);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px 64px}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font:800 18px Nunito,sans-serif;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--teal);font-size:24px;line-height:1}details[open] summary::after{content:"–"}
+details p{color:var(--mute);padding:0 0 16px}
+.end{text-align:center;padding-bottom:clamp(56px,8vw,96px)}
+.end .box{background:var(--peach-soft);border-radius:32px;padding:clamp(32px,6vw,64px) 20px}
+.end p{color:var(--mute);margin:14px auto 24px;max-width:32em;font-size:18px}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:960px){.panel{grid-template-columns:minmax(0,1fr)}.flow{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.f,.f.wide{grid-column:span 1}}
+@media(max-width:760px){.lede,.head,.cats,.priv .in,.faq{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.out{grid-template-columns:minmax(0,1fr)}.insights{grid-template-columns:minmax(0,1fr)}nav .links{display:none}.top{padding-bottom:130px}}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 64px}.bar .tr{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="logo" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="7"/><circle cx="20" cy="20" r="16" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="60 101" transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="16" fill="none" stroke="#f0a072" stroke-width="7" stroke-dasharray="22 101" stroke-dashoffset="-62" transform="rotate(-90 20 20)"/></svg>finbuddy</a>
+      <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#faq">Questions</a></div>
+      <a class="btn solid" href="/app">Open finbuddy</a>
+    </nav>
+    <div class="lede">
+      <h1>Every card. Every bank. One calm picture.</h1>
+      <div>
+        <p>Drop in this month's debit and credit card statements. finbuddy reads them, sorts every purchase into plain categories, and tells you where your money went, in words you'd actually use.</p>
+        <div class="ctas"><a class="btn solid" href="/app">Start free</a><a class="btn ghost" href="#demo">Try the live demo</a></div>
+        <p class="note">Made for Canadian chequing accounts and credit cards. No bank password, and no account needed to try it.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="wrap demo" id="demo" aria-label="Live demo">
+  <!-- Higgsfield slot: a hero video or still can sit above or behind this panel once generated. -->
+  <div class="panel">
+    <div>
+      <h3>Three statements, three banks</h3>
+      <div class="slips" id="slips"></div>
+      <p class="hint">Tap a statement to leave it out and watch the picture change.</p>
+    </div>
+    <div class="flow" aria-hidden="true"><svg viewBox="0 0 56 300" preserveAspectRatio="none"><path d="M0 50 C30 50 26 150 56 150"/><path d="M0 150 L56 150"/><path d="M0 250 C30 250 26 150 56 150"/></svg></div>
+    <div class="out">
+      <div class="fig"><svg id="donut" role="img" aria-label="Spending by category"></svg></div>
+      <div>
+        <h3 id="sumhead">November, all cards</h3>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div class="insights" id="insights"></div>
+    </div>
+  </div>
+  <p class="sample">Sample statements from made-up banks, in Canadian dollars.</p>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="head"><h2>Statements are boring. Your month shouldn't be.</h2><p>Every bank lays its statement out differently, so nobody reads them. finbuddy does the reading for you in three steps.</p></div>
+    <div class="steps">
+      <div class="step"><div class="art"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(95 18)"><rect x="14" y="8" width="70" height="90" rx="8" fill="var(--card)" stroke="var(--line)" transform="rotate(-8 49 53)"/><rect x="34" y="4" width="70" height="90" rx="8" fill="var(--card)" stroke="var(--line)" transform="rotate(6 69 49)"/><rect x="24" y="6" width="70" height="90" rx="8" fill="var(--paper)" stroke="var(--teal)" stroke-width="2"/><rect x="34" y="20" width="34" height="8" rx="4" fill="var(--teal)"/><g fill="var(--line)"><rect x="34" y="38" width="50" height="5" rx="2.5"/><rect x="34" y="50" width="42" height="5" rx="2.5"/><rect x="34" y="62" width="48" height="5" rx="2.5"/><rect x="34" y="74" width="36" height="5" rx="2.5"/></g></g><circle cx="205" cy="38" r="16" fill="var(--peach)"/><path d="M205 30v16M198 39l7 7 7-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Drop in your statements</h3><p>PDFs from any mix of chequing, debit and credit cards. Weekly or monthly, as many as you like.</p></div>
+      <div class="step"><div class="art"><svg viewBox="0 0 300 120" aria-hidden="true"><g font-family="Nunito Sans,sans-serif" font-size="12" font-weight="700"><rect x="10" y="16" width="280" height="26" rx="13" fill="var(--card)"/><circle cx="26" cy="29" r="6" fill="#2a9d8f"/><text x="38" y="33" fill="var(--ink)">FRESHCO #221</text><text x="278" y="33" fill="#2a9d8f" text-anchor="end">Groceries</text><rect x="10" y="48" width="280" height="26" rx="13" fill="var(--card)"/><circle cx="26" cy="61" r="6" fill="#8e7dd8"/><text x="38" y="65" fill="var(--ink)">AIR CANADA YUL</text><text x="278" y="65" fill="#8e7dd8" text-anchor="end">Travel · work</text><rect x="10" y="80" width="280" height="26" rx="13" fill="var(--card)"/><circle cx="26" cy="93" r="6" fill="#d4a537"/><text x="38" y="97" fill="var(--ink)">HARRY ROSEN</text><text x="278" y="97" fill="#a3801f" text-anchor="end">Clothing · formal</text></g></svg></div><h3>Every line gets sorted</h3><p>AI turns cryptic merchant codes into real categories, right down to work trips versus holidays and office clothes versus weekend wear.</p></div>
+      <div class="step"><div class="art"><svg viewBox="0 0 300 120" aria-hidden="true"><g transform="translate(150 60)" fill="none" stroke-width="18"><circle r="38" stroke="var(--line)"/><circle r="38" stroke="#2a9d8f" stroke-dasharray="70 239" transform="rotate(-90)"/><circle r="38" stroke="#8e7dd8" stroke-dasharray="60 239" stroke-dashoffset="-72" transform="rotate(-90)"/><circle r="38" stroke="#e8894a" stroke-dasharray="44 239" stroke-dashoffset="-134" transform="rotate(-90)"/><circle r="38" stroke="#d4a537" stroke-dasharray="30 239" stroke-dashoffset="-180" transform="rotate(-90)"/></g><rect x="206" y="40" width="64" height="10" rx="5" fill="var(--teal)"/><rect x="206" y="58" width="50" height="8" rx="4" fill="var(--line)"/><rect x="206" y="72" width="56" height="8" rx="4" fill="var(--line)"/></svg></div><h3>Read your month in a minute</h3><p>One picture across every card, a short note on what changed since last month, and tips you can act on today.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" aria-labelledby="cath">
+  <div class="wrap cats">
+    <div class="copy">
+      <h2 id="cath">Sorted the way you actually live</h2>
+      <p>Eight everyday categories, each split where it matters. Your business trip and your beach week are not the same kind of spending, and finbuddy keeps them apart.</p>
+      <p>Leisure, education, travel, groceries, medicine, personal beauty, wellness and clothing, plus anything you add yourself.</p>
+    </div>
+    <div class="bars" id="bars"></div>
+  </div>
+</section>
+
+<section class="band feat" id="features">
+  <div class="wrap">
+    <div class="head"><h2>A buddy that keeps an eye on things</h2><p>finbuddy doesn't just draw charts. It notices the stuff that quietly costs you money and tells you before it adds up.</p></div>
+    <div class="grid">
+      <div class="f wide"><h3>Subscription watch</h3><p>Every recurring charge in one list. When a price creeps up, you hear about it the same day.</p>
+        <div class="mock"><div class="r"><span>Streaming plus</span><span class="tag t-alert">$16.49 → $18.99</span></div><div class="r"><span>Cloud storage 2 TB</span><span>$13.99 / mo</span></div><div class="r"><span>Language app</span><span>$12.99 / mo</span></div></div></div>
+      <div class="f wide"><h3>Cancel-by reminders <span class="tag t-sky">Coming soon</span></h3><p>Set the date a free trial or subscription should end. finbuddy reminds you a few days before it renews, so you never pay for something you forgot.</p>
+        <div class="mock"><div class="r"><span>Fitness app trial</span><span class="tag t-sky">Ends Dec 14</span></div><div class="r"><span>Reminder</span><span>Dec 11, 9:00 am</span></div></div></div>
+      <div class="f"><h3>Overspending heads-up</h3><p>A friendly nudge when a category runs ahead of your usual month.</p>
+        <div class="mock"><div class="r"><span>Leisure</span><span>$412 of $350</span></div><div class="meter"><i style="width:100%"></i></div><div class="r"><span class="tag t-alert">18% over usual</span><span>8 days left</span></div></div></div>
+      <div class="f"><h3>Budget tips that fit</h3><p>Plain suggestions based on your own patterns, not generic advice.</p>
+        <div class="mock"><p style="color:var(--ink)">Groceries bought on weekdays cost you 22% less than weekend shops.</p><div class="r"><span class="tag t-good">Could save about $45 / mo</span></div></div></div>
+      <div class="f"><h3>Smarter card mix <span class="tag t-sky">Coming soon</span></h3><p>See which of the cards you already own earns the most for each kind of purchase.</p>
+        <div class="mock"><div class="r"><span>Groceries</span><span>Aurelia MC · 4%</span></div><div class="r"><span>Travel</span><span>Tamarack Visa · 3×</span></div><div class="r"><span>Everything else</span><span>Debit · no fees</span></div></div></div>
+    </div>
+    <div class="soon" aria-label="Coming soon"><b style="align-self:center;margin-right:4px">Coming soon</b><span>Subscription auto-pay</span><span>French statements</span><span>Scanned statements</span><span>Mobile app</span></div>
+  </div>
+</section>
+
+<section class="band priv" id="privacy">
+  <div class="wrap in">
+    <div>
+      <h2>Your statements stay private</h2>
+      <p>Money is personal. finbuddy was built so you never have to hand over the keys to your bank.</p>
+    </div>
+    <ul>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>No bank password, ever</b><p>You upload the statements you already download. finbuddy never logs in to your bank.</p></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><div><b>Encrypted before it's saved</b><p>With a free account, your history is locked with bank-grade encryption before it reaches our database, and only you can see it. Your PDF files themselves are never uploaded.</p></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M4 4l16 16"/></svg><div><b>No account needed to try</b><p>Open it and start. Without an account, everything stays in your own browser. Create one only if you want to compare months.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faq">
+    <h2>Questions people ask</h2>
+    <div>
+      <details open><summary>Which banks and cards work?</summary><p>Text-based PDF statements from Canadian chequing accounts, debit cards and credit cards. Scanned statements and French-language statements are on the way.</p></details>
+      <details><summary>Does finbuddy move my money?</summary><p>No. It reads your statements and gives you a picture and advice. It never connects to your bank or makes payments.</p></details>
+      <details><summary>How does it know what I bought?</summary><p>It uses AI to turn merchant names like "SQ *BEAN THERE 4417" into a category, then lets you correct anything it gets wrong. Your fixes are remembered next month.</p></details>
+      <details><summary>Can I add weekly statements?</summary><p>Yes. Add statements whenever you download them. finbuddy merges overlapping dates so nothing is counted twice.</p></details>
+      <details><summary>What does it cost?</summary><p>finbuddy is free while it's in early access.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="wrap end" id="start">
+  <div class="box">
+    <h2>See your whole month in one calm picture</h2>
+    <p>Grab last month's statements from your banking app, drop them in, and read your month in about a minute.</p>
+    <a class="btn teal" href="/app">Open finbuddy</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span><b>finbuddy</b> · all your expenses, one calm picture</span><span>Made in Canada · Amounts on this page are samples · <a href="/login" style="color:inherit">Sign in</a></span></div></footer>
+
+<script>
+{
+const cats={groceries:{n:"Groceries",c:"#2a9d8f"},travel:{n:"Travel",c:"#8e7dd8"},leisure:{n:"Leisure",c:"#e8894a"},clothing:{n:"Clothing",c:"#d4a537"},education:{n:"Education",c:"#7d8fa5"},wellness:{n:"Wellness",c:"#3f8f5a"},beauty:{n:"Personal beauty",c:"#d9738f"},medicine:{n:"Medicine",c:"#c9604a"}};
+const cards=[
+ {id:"k",bank:"Kestrel chequing",sub:"Debit •• 4021",chip:"linear-gradient(135deg,#2a9d8f,#1d7a70)",sp:{groceries:412,education:180,medicine:64,wellness:55,leisure:86}},
+ {id:"t",bank:"Tamarack Visa",sub:"Credit •• 7713",chip:"linear-gradient(135deg,#4a86c9,#2f5f9e)",sp:{travel:640,clothing:189,beauty:72,leisure:210,groceries:38}},
+ {id:"a",bank:"Aurelia Mastercard",sub:"Credit •• 1188",chip:"linear-gradient(135deg,#f0a072,#d9783a)",sp:{travel:520,groceries:138,clothing:96,wellness:48,leisure:94}}];
+const subs={travel:[["Work trips",.55],["Holidays",.45]],clothing:[["Formal and office",.66],["Casual",.34]],leisure:[["Eating out",.6],["Shows and games",.4]]};
+const on=new Set(cards.map(c=>c.id));
+const fmt=v=>"$"+Math.round(v).toLocaleString("en-CA");
+const tot=c=>Object.values(c.sp).reduce((a,b)=>a+b,0);
+const slips=document.getElementById("slips"),donut=document.getElementById("donut"),legend=document.getElementById("legend"),ins=document.getElementById("insights"),head=document.getElementById("sumhead");
+slips.innerHTML=cards.map(c=>`<button class="slip" type="button" data-id="${c.id}" aria-pressed="true"><span class="chip" style="background:${c.chip}"></span><span><b>${c.bank}</b><small>${c.sub} · Nov 2026</small></span><span class="amt">${fmt(tot(c))}</span><span class="rows"><i style="width:92%"></i><i style="width:70%"></i><i style="width:84%"></i></span><span class="tick" aria-hidden="true">✓</span></button>`).join("");
+const ico={up:'<path d="M4 16l6-6 4 4 6-6"/><path d="M15 8h5v5"/>',tag:'<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',card:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M7 15h4"/>'};
+function totals(){const t={};for(const c of cards)if(on.has(c.id))for(const k in c.sp)t[k]=(t[k]||0)+c.sp[k];return Object.entries(t).sort((a,b)=>b[1]-a[1])}
+let prev=null;
+function draw(){
+ const rows=totals(),sum=rows.reduce((a,r)=>a+r[1],0);
+ const W=donut.clientWidth||300,R=W/2,r=R*.78,sw=R*.3,C=2*Math.PI*r;
+ let off=0,arcs="";
+ for(const [k,v] of rows){const len=v/sum*C;arcs+=`<circle cx="${R}" cy="${R}" r="${r}" fill="none" stroke="${cats[k].c}" stroke-width="${sw}" stroke-dasharray="${Math.max(len-3,0)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${R} ${R})" class="arc"/>`;off+=len}
+ const n=on.size;
+ donut.innerHTML=(sum?arcs:`<circle cx="${R}" cy="${R}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${sw}"/>`)+
+  `<text x="${R}" y="${R-R*.06}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="${R*.27}" fill="var(--ink)">${fmt(sum)}</text><text x="${R}" y="${R+R*.17}" text-anchor="middle" font-size="${Math.max(13,R*.1)}" fill="var(--mute)">spent in November</text>`;
+ head.textContent=n===3?"November, all three cards":n===0?"Pick a statement":`November, ${n} card${n>1?"s":""}`;
+ legend.innerHTML=rows.slice(0,6).map(([k,v])=>`<li><span class="sw" style="background:${cats[k].c}"></span><span>${cats[k].n}${subs[k]?`<em>${subs[k].map(s=>s[0]+" "+fmt(v*s[1])).join(" · ")}</em>`:""}</span><span>${fmt(v)}</span></li>`).join("")+(rows.length>6?`<li><span class="sw" style="background:var(--line)"></span><span>${rows.length-6} more</span><span>${fmt(rows.slice(6).reduce((a,r)=>a+r[1],0))}</span></li>`:"");
+ const top=rows[0];
+ const tips=[];
+ if(top)tips.push(["i1","up",`<b>${cats[top[0]].n}</b> is ${Math.round(top[1]/sum*100)}% of your month, your biggest share.`]);
+ tips.push(["i2","tag","<b>Streaming plus</b> went up $2.50 this month. Still using it?"]);
+ tips.push(["i3","card",on.has("a")?"Put groceries on <b>Aurelia</b> for 4% back, about $22 more a month.":"Add another card to see which one earns the most."]);
+ ins.innerHTML=sum?tips.map(t=>`<div class="ins ${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[t[1]]}</svg><span>${t[2]}</span></div>`).join(""):"";
+ donut.setAttribute("aria-label","Spending by category: "+rows.map(([k,v])=>cats[k].n+" "+fmt(v)).join(", "));
+}
+slips.addEventListener("click",e=>{const b=e.target.closest(".slip");if(!b)return;const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);b.setAttribute("aria-pressed",on.has(id));draw()});
+const ro=new ResizeObserver(draw);ro.observe(donut);
+const all=totals(),max=all[0][1];
+const bars=document.getElementById("bars");
+bars.innerHTML=Object.keys(cats).map(k=>{const v=(all.find(r=>r[0]===k)||[k,0])[1];const s=subs[k];const parts=s?s.map((p,i)=>`<i style="width:${p[1]*100}%;background:${cats[k].c};opacity:${i?0.55:1}"></i>`).join(""):`<i style="width:100%;background:${cats[k].c}"></i>`;return `<div class="bar"><span class="nm"><b>${cats[k].n}</b>${s?`<small>${s.map(p=>p[0]).join(" / ")}</small>`:""}</span><span class="tr"><span style="display:flex;width:${v/max*100}%">${parts}</span></span><span class="v">${fmt(v)}</span></div>`}).join("");
+}
+</script>
+</body>
+</html>
