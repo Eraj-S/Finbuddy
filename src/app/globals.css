@@ -109,3 +109,16 @@ td select{max-width:15em;border:1px solid var(--line);border-radius:10px;backgro
 @media(max-width:700px){.tiles{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.drop{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 5.4em;gap:8px}.summary{font-size:16px}.more .in{padding:0 14px 16px}.more>summary{padding:16px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+/* month against month */
+.compare{margin-top:18px}.compare td .sw{margin-right:8px}
+.compare .up{color:var(--watch);font-weight:700}.compare .down{color:var(--good);font-weight:700}
+.compare tr.total td{border-bottom:0;border-top:2px solid var(--line)}
+/* accounts */
+.acct{display:flex;gap:10px;align-items:center;color:#fff;font-size:14px;flex-wrap:wrap}
+.banner{display:flex;gap:12px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;padding:14px 20px;background:var(--sky-soft);border-color:transparent}
+.banner p{margin:0}
+.auth{max-width:440px;margin:0 auto}.auth form{display:grid;gap:12px;margin-top:16px}
+.auth label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.auth input{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
+.auth .err{color:var(--alert);margin:0}.auth .ok{color:var(--good);margin:0}
+.linkbtn{background:none;border:0;padding:0;font-size:inherit;color:var(--teal);font-weight:700;cursor:pointer;text-decoration:underline}

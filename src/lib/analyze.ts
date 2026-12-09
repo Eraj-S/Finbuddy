@@ -128,3 +128,23 @@ export function bigChanges(p: Period, limit = 3): CategoryChange[] {
     .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))
     .slice(0, limit);
 }
+
+export interface MonthGrid {
+  months: string[];
+  rows: { c: Category; values: number[] }[];
+  totals: number[];
+}
+
+/**
+ * Spending per category for each month, oldest first: the month-over-month comparison.
+ * Shows the last `max` months; categories with no spending in any of them are left out.
+ */
+export function monthGrid(all: Txn[], offCards: Set<string> = new Set(), max = 6): MonthGrid {
+  const spend = all.filter((t) => !CAT[t.cat].excluded && !offCards.has(t.card));
+  const months = [...new Set(spend.map((t) => ym(t.date)))].sort().slice(-max);
+  const rows = SPEND.map((c) => ({ c, values: months.map((m) => sum(spend.filter((t) => t.cat === c.id && ym(t.date) === m))) }))
+    .filter((r) => r.values.some((v) => v > 0))
+    .sort((a, b) => sum(b.values.map((amount) => ({ amount }))) - sum(a.values.map((amount) => ({ amount }))));
+  const totals = months.map((m) => sum(spend.filter((t) => ym(t.date) === m)));
+  return { months, rows, totals };
+}

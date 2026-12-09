@@ -12,7 +12,21 @@ All your expenses, one calm picture. Upload PDF statements from your Canadian de
 - "Spent more than last month" heads-up per category.
 - Optional Claude help (server-side): read odd statement layouts, sort unknown merchants.
 
-Statements and choices are stored in the browser only (localStorage). Nothing goes to a server unless the user presses a "Claude" button.
+## Accounts and privacy
+
+Without an account, statements stay in the browser (localStorage). With an account (Supabase), each user's statements and category choices are saved so they can compare months:
+
+- **App-level encryption.** The finbuddy server encrypts every statement and category choice with AES-256-GCM before saving it (`src/lib/crypto.ts`). The database holds only ciphertext: no merchant names, amounts, dates, card names or file names. The key is `FINBUDDY_DATA_KEY`, a server environment variable that Supabase never sees. **If this key is lost, saved history can't be read**, so keep a copy in a password manager.
+- **Row level security.** Every table only returns the signed-in user's rows (`supabase/migrations`), checked by `test/sql/run.sh`.
+- Supabase also encrypts its disks and all traffic. Use the Canada (Central) region.
+- PDFs themselves are never uploaded; only the transactions read from them are saved.
+
+### Set up accounts
+
+1. Create a free Supabase project in the Canada (Central) region.
+2. In its SQL editor, run `supabase/migrations/0001_accounts_history.sql`.
+3. In Authentication → URL configuration, set the site URL (e.g. `http://localhost:3000`).
+4. Put the Project URL, the publishable key and a new `FINBUDDY_DATA_KEY` (`openssl rand -base64 32`) in `.env.local`.
 
 ## Run it
 
@@ -20,7 +34,8 @@ Statements and choices are stored in the browser only (localStorage). Nothing go
 npm install
 cp .env.example .env.local   # add ANTHROPIC_API_KEY to turn on the Claude buttons (optional)
 npm run dev                  # http://localhost:3000, then "Try sample data"
-npm test                     # parser, categories and dashboard numbers against the sample statements
+npm test                     # parser, categories, dashboard numbers and encryption
+test/sql/run.sh              # database privacy rules, against a throwaway local Postgres
 ```
 
 ## Layout
@@ -31,7 +46,10 @@ npm test                     # parser, categories and dashboard numbers against 
 | `src/lib/categories.ts` | Categories, merchant rules, merchant keys |
 | `src/lib/analyze.ts` | Merging, monthly totals, subscriptions, price rises, big changes |
 | `src/lib/pdf.ts` | PDF → text lines (browser) |
-| `src/lib/storage.ts` | Browser storage; swap for an API client when accounts arrive |
+| `src/lib/storage.ts` | Guest storage in the browser |
+| `src/lib/cloud.ts`, `src/app/api/statements`, `src/app/api/overrides` | Account storage, encrypted on the server |
+| `src/lib/crypto.ts` | App-level encryption |
+| `src/components/Compare.tsx` | Month against month table |
 | `src/lib/claude.ts` | Server-side Claude calls (structured JSON output) |
 | `src/app/api/ai/*` | `read` (statement), `categorize` (merchants), `status` |
 | `src/components/` | Dashboard UI and charts |
@@ -39,4 +57,4 @@ npm test                     # parser, categories and dashboard numbers against 
 
 ## Not yet
 
-Scanned (photo) PDFs, French statements, subscription end-date reminders, card-mix rewards advice, accounts and sync.
+Scanned (photo) PDFs, French statements, subscription end-date reminders, card-mix rewards advice, password reset.

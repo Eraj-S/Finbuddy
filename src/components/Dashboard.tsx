@@ -1,15 +1,24 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { bigChanges, defaultMonth, findRecurring, isPriceRise, mergeTransactions, sum, summarizePeriod, ym, type StatementFile } from "../lib/analyze";
+import { bigChanges, defaultMonth, monthGrid, findRecurring, isPriceRise, mergeTransactions, sum, summarizePeriod, ym, type StatementFile } from "../lib/analyze";
 import { CAT, CATS, nice } from "../lib/categories";
 import { CAD, CAD0, monthLabel, monthName, shortDate } from "../lib/format";
 import { parseStatement } from "../lib/parse";
 import { loadFiles, loadOverrides, saveFiles, saveOverrides } from "../lib/storage";
+import { deleteStatement, loadCloud, saveAllOverrides, saveStatement } from "../lib/cloud";
+import { accountsEnabled, supabase } from "../lib/supabase";
+import { Compare } from "./Compare";
 import type { Overrides, ParsedStatement, Txn } from "../lib/types";
 import { Donut, MonthBars, Tooltip, type Slice, type Tip } from "./charts";
 import { Icon } from "./Icons";
 
-type FileState = StatementFile & { status: "busy" | "ok" | "none" | "bad"; msg: string; lines?: string[]; size?: number };
+type FileState = StatementFile & {
+  status: "busy" | "ok" | "none" | "bad"; msg: string; lines?: string[]; size?: number;
+  /** Sample statements are never saved to an account. */
+  sample?: boolean;
+  /** Saved to the signed-in account and unchanged since. */
+  saved?: boolean;
+};
 
 const statusFor = (p: ParsedStatement): Pick<FileState, "status" | "msg"> =>
   p.txns.length ? { status: "ok", msg: `${p.txns.length} transactions` } : { status: "none", msg: "No transactions found" };
@@ -34,6 +43,10 @@ export default function Dashboard() {
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pick = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
+  // undefined while we check, null for a guest, the email when signed in
+  const [user, setUser] = useState<string | null | undefined>(accountsEnabled ? undefined : null);
+  const [guestCount, setGuestCount] = useState(0);
+  const saving = useRef(new Set<string>());
 
   const showToast = useCallback((s: string) => {
     setToastText(s);
@@ -41,14 +54,78 @@ export default function Dashboard() {
     toastTimer.current = setTimeout(() => setToastText(""), 2600);
   }, []);
 
-  // Load saved statements and choices once, then keep them saved in this browser.
   useEffect(() => {
-    setOverrides(loadOverrides());
-    setFiles(loadFiles().map((f) => ({ ...f, ...statusFor(f.parsed!) })));
-    loaded.current = true;
     fetch("/api/ai/status").then((r) => r.json()).then((j) => setAiOn(Boolean(j.enabled))).catch(() => {});
+    const db = supabase();
+    if (!db) return;
+    db.auth.getSession().then(({ data }) => setUser(data.session?.user.email ?? null));
+    const { data } = db.auth.onAuthStateChange((_e, session) => setUser(session?.user.email ?? null));
+    return () => data.subscription.unsubscribe();
   }, []);
-  useEffect(() => { if (loaded.current) saveFiles(files.filter((f) => f.status !== "busy")); }, [files]);
+
+  // Load statements: from the account when signed in, otherwise from this browser.
+  useEffect(() => {
+    if (user === undefined) return;
+    loaded.current = false;
+    const local = loadFiles();
+    if (user === null) {
+      setOverrides(loadOverrides());
+      setFiles(local.map((f) => ({ ...f, ...statusFor(f.parsed!) })));
+      loaded.current = true;
+      return;
+    }
+    setGuestCount(local.length);
+    setFiles([]);
+    loadCloud()
+      .then(({ files: fs, overrides: ov }) => {
+        setOverrides(ov);
+        setFiles(fs.map((f) => ({ ...f, ...statusFor(f.parsed!), saved: true })));
+      })
+      .catch(() => showToast("Could not load your saved statements. Please refresh."))
+      .finally(() => { loaded.current = true; });
+  }, [user, showToast]);
+
+  // Keep statements saved: in the account when signed in, otherwise in this browser.
+  useEffect(() => {
+    if (!loaded.current) return;
+    if (user === null) return void saveFiles(files.filter((f) => f.status !== "busy"));
+    if (!user) return;
+    for (const f of files) {
+      if (f.saved || f.sample || !f.parsed || f.status === "busy" || saving.current.has(f.id)) continue;
+      saving.current.add(f.id);
+      saveStatement(f.name, f.parsed)
+        .then((id) => setFiles((fs) => fs.map((x) => (x.id === f.id && x.parsed === f.parsed ? { ...x, id, saved: true } : x))))
+        .catch(() => showToast(`Could not save ${f.name} to your account`))
+        .finally(() => saving.current.delete(f.id));
+    }
+  }, [files, user, showToast]);
+
+  function removeFile(f: FileState) {
+    setFiles((fs) => fs.filter((x) => x.id !== f.id));
+    if (user && f.saved) deleteStatement(f.id).catch(() => showToast(`Could not remove ${f.name} from your account`));
+  }
+
+  function storeOverrides(next: Overrides) {
+    setOverrides(next);
+    if (!user) return saveOverrides(next);
+    saveAllOverrides(next).catch(() => showToast("Could not save that category change"));
+  }
+
+  function moveGuestStatements() {
+    const local = loadFiles();
+    setFiles((fs) => [...fs, ...local.filter((l) => !fs.some((f) => f.name === l.name)).map((f) => ({ ...f, ...statusFor(f.parsed!), saved: false }))]);
+    const ov = loadOverrides();
+    storeOverrides({ ...ov, ...overrides });
+    saveFiles([]);
+    setGuestCount(0);
+    showToast(`Moving ${local.length} statement${local.length === 1 ? "" : "s"} into your account`);
+  }
+
+  async function signOut() {
+    await supabase()?.auth.signOut();
+    setFiles([]);
+    setOverrides({});
+  }
 
   const updateFile = (id: string, patch: Partial<FileState>) => setFiles((fs) => fs.map((f) => (f.id === id ? { ...f, ...patch } : f)));
 
@@ -81,7 +158,7 @@ export default function Dashboard() {
         .map(([name, lines], i) => {
           const parsed = parseStatement(lines, name);
           const st = statusFor(parsed);
-          return { id: `s${i}`, name, lines, parsed, ...st, msg: `${st.msg} · sample data` };
+          return { id: `s${i}`, name, lines, parsed, sample: true, ...st, msg: `${st.msg} · sample data` };
         }),
     ]);
   }
@@ -96,7 +173,7 @@ export default function Dashboard() {
       return showToast(aiMessage(j.error));
     }
     const parsed = j as ParsedStatement;
-    updateFile(f.id, { parsed, ...statusFor(parsed), msg: `${statusFor(parsed).msg} · read by Claude` });
+    updateFile(f.id, { parsed, saved: false, ...statusFor(parsed), msg: `${statusFor(parsed).msg} · read by Claude` });
   }
 
   const TX = useMemo(() => mergeTransactions(files, overrides), [files, overrides]);
@@ -109,9 +186,7 @@ export default function Dashboard() {
       const r = await fetch("/api/ai/categorize", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ merchants: keys }) });
       const j = await r.json();
       if (!r.ok) return showToast(aiMessage(j.error));
-      const next = { ...overrides, ...j };
-      setOverrides(next);
-      saveOverrides(next);
+      storeOverrides({ ...overrides, ...j });
       showToast(`Claude sorted ${Object.keys(j).length} of ${keys.length} merchants`);
     } finally {
       setSorting(false);
@@ -119,9 +194,7 @@ export default function Dashboard() {
   }
 
   function setCategory(key: string, value: string) {
-    const next = { ...overrides, [key]: value };
-    setOverrides(next);
-    saveOverrides(next);
+    storeOverrides({ ...overrides, [key]: value });
     const n = TX.filter((t) => t.key === key).length;
     showToast(`Moved ${n} purchase${n === 1 ? "" : "s"} from ${nice(key)} to ${value.split("|")[1]}`);
   }
@@ -144,7 +217,7 @@ export default function Dashboard() {
           <b>{f.parsed?.card || f.name}</b>
           <span className="muted">{f.status === "busy" && <><span className="spin" /> </>}{f.msg}{f.parsed ? ` · ${f.name}` : ""}</span>
           {aiOn && f.lines && f.status !== "busy" && <button className="btn" type="button" onClick={() => readWithClaude(f)}>{f.status === "ok" ? "Re-read with Claude" : "Read with Claude"}</button>}
-          <button className="btn" type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((fs) => fs.filter((x) => x.id !== f.id))}>Remove</button>
+          <button className="btn" type="button" aria-label={`Remove ${f.name}`} onClick={() => removeFile(f)}>Remove</button>
         </li>
       ))}
     </ul>
@@ -161,16 +234,25 @@ export default function Dashboard() {
         <div className="acts">
           <label className="btn solid" htmlFor="pick">Add statements</label>
           {has || <button className="btn" type="button" onClick={loadSamples}>Try sample data</button>}
+          {accountsEnabled && (user
+            ? <span className="acct"><span>{user}</span><button className="btn" type="button" onClick={signOut}>Sign out</button></span>
+            : user === null && <a className="btn" href="/login">Sign in</a>)}
         </div>
       </div></header>
       <input id="pick" ref={pick} type="file" accept="application/pdf,.pdf" multiple hidden onChange={(e) => { addFiles([...(e.target.files || [])]); e.target.value = ""; }} />
 
       <main><div className="wrap">
+        {accountsEnabled && user === null && (
+          <div className="card banner"><p><b>Keep your history.</b> Create a free account to save your statements and compare your spending month after month.</p><a className="btn primary" href="/login">Create an account</a></div>
+        )}
+        {user && guestCount > 0 && (
+          <div className="card banner"><p>You have {guestCount} statement{guestCount === 1 ? "" : "s"} saved in this browser from before you signed in.</p><button className="btn primary" type="button" onClick={moveGuestStatements}>Add them to my account</button></div>
+        )}
         {!has ? (
           <section className={`card drop${over ? " over" : ""}`}>
             <div>
               <h2>Bring your statements together</h2>
-              <p className="muted">Drop PDF statements from any of your debit and credit cards (RBC, TD, Scotiabank, BMO, CIBC, Amex and more). They stay in your browser; nothing is sent anywhere unless you press a &quot;Claude&quot; button.</p>
+              <p className="muted">Drop PDF statements from any of your debit and credit cards (RBC, TD, Scotiabank, BMO, CIBC, Amex and more). {user ? "They are saved to your account, and only you can see them." : "They stay in your browser; nothing is sent anywhere unless you press a \u201cClaude\u201d button."}</p>
             </div>
             <div className="acts"><label className="btn primary" htmlFor="pick">Choose PDFs</label><button className="btn" type="button" onClick={loadSamples}>Try sample data</button></div>
             {fileList}
@@ -230,9 +312,10 @@ export default function Dashboard() {
                 })()}
               </section>
             </div>
+            <Compare grid={monthGrid(TX, offCards)} partial={partial} />
             <Transactions TX={TX} cur={cur} offCards={offCards} q={q} setQ={(v) => { setQ(v); setLimit(25); }} fcat={fcat} setFcat={(v) => { setFcat(v); setLimit(25); }} limit={limit} more={() => setLimit((l) => l + 50)} onCategory={setCategory} />
             <details className="how"><summary>How finbuddy reads your statements</summary>
-              <p>Each PDF is read in your browser. Every line that starts with a date and ends with an amount becomes a transaction; for chequing accounts the running balance tells withdrawals from deposits. Paying off a credit card from your chequing account, and your pay, are not counted as spending, so nothing is counted twice. Categories come from a list of common Canadian shops; anything unknown can be sorted by Claude or by you. Scanned (photo) PDFs and French statements are not supported yet.</p>
+              <p>Each PDF is read in your browser. If you are signed in, the transactions found in it (not the PDF itself) are saved to your account, where only you can see them. Every line that starts with a date and ends with an amount becomes a transaction; for chequing accounts the running balance tells withdrawals from deposits. Paying off a credit card from your chequing account, and your pay, are not counted as spending, so nothing is counted twice. Categories come from a list of common Canadian shops; anything unknown can be sorted by Claude or by you. Scanned (photo) PDFs and French statements are not supported yet.</p>
             </details>
           </>
         )}
