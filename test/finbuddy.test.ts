@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { categorize, keyOf } from "../src/lib/categories";
-import { bigChanges, findRecurring, isPriceRise, mergeTransactions, summarizePeriod, type StatementFile } from "../src/lib/analyze";
+import { bigChanges, findRecurring, monthGrid, isPriceRise, mergeTransactions, summarizePeriod, type StatementFile } from "../src/lib/analyze";
 import { leadDate, parseAmount, parseStatement } from "../src/lib/parse";
 
 const samples: Record<string, string[]> = JSON.parse(readFileSync(new URL("../public/samples.json", import.meta.url), "utf8"));
@@ -88,5 +88,21 @@ describe("dashboard numbers", () => {
     expect(oct.partial.has("2026-11")).toBe(true);
     expect(oct.prevMonth).toBe("2026-09");
     expect(Array.isArray(bigChanges(oct))).toBe(true);
+  });
+});
+
+describe("month-over-month comparison", () => {
+  it("lines up each category across months and matches the monthly totals", () => {
+    const g = monthGrid(all);
+    expect(g.months).toEqual(["2026-08", "2026-09", "2026-10", "2026-11"]);
+    g.months.forEach((m, i) => {
+      expect(g.totals[i]).toBeCloseTo(summarizePeriod(all, m).total, 2);
+      expect(g.rows.reduce((s, r) => s + r.values[i], 0)).toBeCloseTo(g.totals[i], 2);
+    });
+    expect(g.rows.some((r) => r.c.id === "transfer")).toBe(false);
+  });
+
+  it("keeps only the latest months when there are many", () => {
+    expect(monthGrid(all, new Set(), 2).months).toEqual(["2026-10", "2026-11"]);
   });
 });
