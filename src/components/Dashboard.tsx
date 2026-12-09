@@ -232,7 +232,7 @@ export default function Dashboard() {
       onDrop={(e) => { e.preventDefault(); setOver(false); addFiles([...e.dataTransfer.files]); }}
     >
       <header className="top"><div className="wrap">
-        <div className="brand"><b>finbuddy</b><span>all your expenses, one calm picture</span></div>
+        <a className="brand" href="/" style={{ color: "inherit", textDecoration: "none" }}><b>finbuddy</b><span>all your expenses, one calm picture</span></a>
         <div className="acts">
           <label className="btn solid" htmlFor="pick">Add statements</label>
           {has || <button className="btn" type="button" onClick={loadSamples}>Try sample data</button>}
